@@ -645,7 +645,7 @@ export default function Home() {
                     { icon: <FiMail size={20} />, link: "mailto:vaishnavfunde1112@gmail.com", hoverClass: "hover:text-red-500" },
                     { icon: <FiGithub size={20} />, link: "https://github.com/vaishnavfunde", hoverClass: "hover:text-slate-900 dark:hover:text-white" },
                     { icon: <FiLinkedin size={20} />, link: "https://www.linkedin.com/in/vaishnav-funde1112/", hoverClass: "hover:text-blue-600 dark:hover:text-blue-400" },
-                    { icon: <FiInstagram size={20} />, link: "https://www.instagram.com/vaishnav_funde/", hoverClass: "hover:text-pink-600 dark:hover:text-pink-400" }
+                    { icon: <FiInstagram size={20} />, link: "https://www.instagram.com/vaishnav_funde1112/", hoverClass: "hover:text-pink-600 dark:hover:text-pink-400" }
                   ].map((social, i) => (
                     <motion.a
                       key={i} href={social.link} target="_blank" rel="noreferrer"
@@ -1329,7 +1329,7 @@ export default function Home() {
                   <a href="https://www.linkedin.com/in/vaishnav-funde1112/" target="_blank" rel="noreferrer" className="w-12 h-12 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-[#0A66C2] hover:text-white transition-all hover:scale-110 shadow-sm hover:shadow-[0_0_20px_rgba(10,102,194,0.8)]">
                     <FiLinkedin size={20} />
                   </a>
-                  <a href="https://www.instagram.com/vaishnav_funde/" target="_blank" rel="noreferrer" className="w-12 h-12 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-[#E1306C] hover:text-white transition-all hover:scale-110 shadow-sm hover:shadow-[0_0_20px_rgba(225,48,108,0.8)]">
+                  <a href="https://www.instagram.com/vaishnav_funde1112/" target="_blank" rel="noreferrer" className="w-12 h-12 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-[#E1306C] hover:text-white transition-all hover:scale-110 shadow-sm hover:shadow-[0_0_20px_rgba(225,48,108,0.8)]">
                     <FiInstagram size={20} />
                   </a>
                 </div>
