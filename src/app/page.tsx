@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { motion, useInView, useScroll, useTransform, AnimatePresence, animate } from "framer-motion";
 import { FiDownload, FiGithub, FiLinkedin, FiInstagram, FiExternalLink, FiBriefcase, FiAward, FiBook, FiMonitor, FiCheck, FiServer, FiTool, FiCpu, FiClock, FiSend, FiUser, FiMail, FiMessageSquare, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import Loader from "../components/Loader";
@@ -52,8 +52,15 @@ const CERTIFICATIONS = [
   },
 ];
 
+const emptySubscribe = () => () => {};
+
 function CertificationsCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -74,7 +81,7 @@ function CertificationsCarousel() {
   };
 
   return (
-    <div className="relative w-full h-[500px] flex items-center justify-center [perspective:1200px]">
+    <div className="relative w-full h-[450px] sm:h-[500px] flex items-center justify-center [perspective:1200px]">
       {CERTIFICATIONS.map((cert, index) => {
         const offset = getOffset(index);
         const isCenter = offset === 0;
@@ -101,8 +108,8 @@ function CertificationsCarousel() {
               zIndex: 30 - Math.abs(offset) * 10,
             }}
             transition={{ type: "spring", stiffness: 100, damping: 22 }}
-            className={`absolute glass bg-white/90 dark:bg-black/90 rounded-[2.5rem] p-8 md:p-10 border border-black/10 dark:border-white/10 shadow-[0_30px_60px_rgba(0,0,0,0.15)] dark:shadow-[0_30px_60px_rgba(0,0,0,0.5)] w-full max-w-lg transition-colors duration-500 ${isCenter ? 'cursor-grab active:cursor-grabbing hover:border-accent/50' : 'cursor-pointer'}`}
-            drag={isCenter ? "x" : false}
+            className={`absolute glass bg-white/90 dark:bg-black/90 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-10 border border-black/10 dark:border-white/10 shadow-[0_30px_60px_rgba(0,0,0,0.15)] dark:shadow-[0_30px_60px_rgba(0,0,0,0.5)] w-[calc(100%-0.5rem)] sm:w-full max-w-lg transition-colors duration-500 ${isCenter ? 'cursor-grab active:cursor-grabbing hover:border-accent/50' : 'cursor-pointer'}`}
+            drag={isMounted && isCenter ? "x" : false}
             dragConstraints={{ left: 0, right: 0 }}
             onDragEnd={(e, { offset: dragOffset, velocity }) => {
               // Standard swipe direction (moves right-to-left)
@@ -118,27 +125,27 @@ function CertificationsCarousel() {
             }}
           >
             {cert.isTop && (
-              <div className="absolute -top-6 -right-6 w-14 h-14 bg-yellow-500 rounded-full flex items-center justify-center text-white text-2xl shadow-[0_0_20px_rgba(234,179,8,0.5)] rotate-12">
+              <div className="absolute -top-3 -right-2 sm:-top-6 sm:-right-6 w-11 h-11 sm:w-14 sm:h-14 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl shadow-[0_0_20px_rgba(234,179,8,0.5)] rotate-12">
                 ⭐
               </div>
             )}
             
-            <div className="flex items-center gap-5 mb-6">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shrink-0 shadow-lg">
-                <FiAward size={28} className="text-white" />
+            <div className="flex items-center gap-4 sm:gap-5 mb-5 sm:mb-6">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shrink-0 shadow-lg">
+                <FiAward size={24} className="text-white sm:w-7 sm:h-7" />
               </div>
-              <h4 className="text-xl md:text-2xl font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
+              <h4 className="text-lg sm:text-xl md:text-2xl font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
                 {cert.title}
               </h4>
             </div>
             
-            <p className="text-base text-slate-600 dark:text-slate-400 font-inter mb-8 leading-relaxed line-clamp-4">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-inter mb-6 sm:mb-8 leading-relaxed line-clamp-4">
               {cert.description}
             </p>
             
             <div className="flex flex-wrap gap-2">
               {cert.skills.map((skill) => (
-                <span key={skill} className="px-3 py-1.5 bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300">
+                <span key={skill} className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300">
                   {skill}
                 </span>
               ))}
@@ -147,14 +154,29 @@ function CertificationsCarousel() {
         );
       })}
 
-      <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-40">
+      <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-3 z-40">
+        <button
+          onClick={prevCert}
+          aria-label="Previous certification"
+          className="sm:hidden w-8 h-8 rounded-full bg-white/80 dark:bg-black/80 border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200"
+        >
+          <FiChevronLeft size={16} />
+        </button>
         {CERTIFICATIONS.map((_, idx) => (
           <button 
             key={idx} 
             onClick={() => setCurrentIndex(idx)}
+            aria-label={`Go to certification ${idx + 1}`}
             className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${idx === currentIndex ? 'bg-accent w-8' : 'bg-slate-300 dark:bg-slate-700'}`}
           />
         ))}
+        <button
+          onClick={nextCert}
+          aria-label="Next certification"
+          className="sm:hidden w-8 h-8 rounded-full bg-white/80 dark:bg-black/80 border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200"
+        >
+          <FiChevronRight size={16} />
+        </button>
       </div>
     </div>
   );
@@ -165,17 +187,23 @@ function CertificationsCarousel() {
 
 function ProjectsCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
+    if (isPaused) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % PROJECTS.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isPaused]);
 
   return (
-    <div className="relative w-full flex flex-col gap-8 pb-10">
-      <div className="relative w-full min-h-[70vh] flex items-center justify-center overflow-visible">
+    <div
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative w-full flex flex-col gap-6 sm:gap-8 pb-6 sm:pb-10"
+    >
+      <div className="relative w-full lg:min-h-[70vh] flex items-center justify-center overflow-visible">
         <AnimatePresence mode="wait">
           {PROJECTS.map((project, index) => {
             if (index !== currentIndex) return null;
@@ -186,52 +214,70 @@ function ProjectsCarousel() {
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, x: -50, scale: 0.98 }}
                 transition={{ duration: 0.5, ease: "easeInOut" }}
-                className="absolute inset-0 w-full h-full glass bg-white/80 dark:bg-black/80 rounded-[3rem] overflow-hidden border border-black/5 dark:border-white/10 shadow-2xl flex flex-col-reverse lg:flex-row group/card hover:border-primary/30 transition-all duration-700"
+                className="relative lg:absolute lg:inset-0 w-full lg:h-full glass bg-white/80 dark:bg-black/80 rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-black/5 dark:border-white/10 shadow-2xl flex flex-col-reverse lg:flex-row group/card hover:border-primary/30 transition-all duration-700"
               >
                 {/* Project Info */}
-                <div className="lg:w-1/2 p-10 md:p-16 flex flex-col justify-center h-full overflow-y-auto">
-                  <span className={`text-sm font-bold uppercase tracking-widest mb-4 ${project.accent}`}>
+                <div className="lg:w-1/2 p-6 sm:p-10 md:p-16 flex flex-col justify-center lg:h-full lg:overflow-y-auto">
+                  <span className={`text-xs sm:text-sm font-bold uppercase tracking-widest mb-3 sm:mb-4 ${project.accent}`}>
                     {project.category}
                   </span>
-                  <h3 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-6 group-hover/card:text-transparent group-hover/card:bg-clip-text group-hover/card:bg-gradient-to-r group-hover/card:from-primary group-hover/card:to-secondary transition-all duration-500">
+                  <h3 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 sm:mb-6 group-hover/card:text-transparent group-hover/card:bg-clip-text group-hover/card:bg-gradient-to-r group-hover/card:from-primary group-hover/card:to-secondary transition-all duration-500">
                     {project.title}
                   </h3>
-                  <p className="text-lg text-slate-600 dark:text-slate-400 mb-10 leading-relaxed font-inter">
+                  <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-400 mb-6 sm:mb-10 leading-relaxed font-inter">
                     {project.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-3 mb-12">
+                  <div className="flex flex-wrap gap-2 sm:gap-3 mb-8 sm:mb-12">
                     {project.tech.map((t) => (
-                      <span key={t} className="px-4 py-2 bg-black/5 dark:bg-white/5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 border border-black/5 dark:border-white/10 hover:border-primary hover:text-primary transition-colors cursor-default">
+                      <span key={t} className="px-3 py-1.5 sm:px-4 sm:py-2 bg-black/5 dark:bg-white/5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 border border-black/5 dark:border-white/10 hover:border-primary hover:text-primary transition-colors cursor-default">
                         {t}
                       </span>
                     ))}
                   </div>
 
-                  <div>
-                    <Link href={project.link} className="inline-flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-black rounded-full font-bold hover:scale-105 transition-transform shadow-[0_10px_20px_rgba(0,0,0,0.1)] group/btn">
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                    <Link href={project.link} className="inline-flex items-center gap-3 px-6 py-3 sm:px-8 sm:py-4 bg-slate-900 dark:bg-white text-white dark:text-black rounded-full text-sm sm:text-base font-bold hover:scale-105 transition-transform shadow-[0_10px_20px_rgba(0,0,0,0.1)] group/btn">
                       View Project <FiExternalLink className="group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
                     </Link>
+                    {"liveUrl" in project && project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-3 sm:px-6 sm:py-4 rounded-full text-sm sm:text-base font-bold border border-black/15 dark:border-white/20 text-slate-800 dark:text-white hover:border-primary hover:text-primary transition-colors"
+                      >
+                        {project.liveLabel || project.liveUrl} <FiExternalLink size={16} />
+                      </a>
+                    )}
                   </div>
                 </div>
 
                 {/* Project Visual/Mockup */}
-                <div className={`lg:w-1/2 relative h-full bg-gradient-to-br ${project.color} flex items-center justify-center p-10 min-h-[300px] overflow-hidden`}>
+                <div className={`lg:w-1/2 relative lg:h-full bg-gradient-to-br ${project.color} flex items-center justify-center p-6 sm:p-10 min-h-[220px] sm:min-h-[300px] overflow-hidden`}>
                   <div className="absolute inset-0 bg-black/0 group-hover/card:bg-black/5 dark:group-hover/card:bg-white/5 transition-colors duration-700 z-0"></div>
                   <motion.div
                     whileHover={{ scale: 1.05, rotateY: -15, rotateX: 10 }}
                     transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                    className="w-full max-w-md aspect-[4/3] bg-white/20 dark:bg-black/20 backdrop-blur-md rounded-2xl border border-white/30 shadow-[0_20px_50px_rgba(0,0,0,0.2)] flex items-center justify-center relative z-10 overflow-hidden group-hover/card:shadow-[0_30px_60px_rgba(0,0,0,0.4)] transition-shadow duration-500"
+                    className="w-full max-w-md aspect-[4/3] bg-white/40 dark:bg-black/40 backdrop-blur-md rounded-2xl border-2 border-black/10 dark:border-white/25 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.2)] flex items-center justify-center relative z-10 overflow-hidden group-hover/card:shadow-[0_30px_60px_rgba(0,0,0,0.4)] transition-shadow duration-500"
                     style={{ transformStyle: "preserve-3d", perspective: 1000 }}
                   >
-                    <div className="w-full h-full relative">
-                      <Image 
-                        src={project.image} 
-                        alt={project.title} 
-                        fill 
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover group-hover/card:scale-110 transition-transform duration-700 ease-out"
-                      />
+                    <div className="w-full h-full relative rounded-xl overflow-hidden flex items-center justify-center bg-black/5 dark:bg-black/40">
+                      {project.image ? (
+                        <Image 
+                          src={project.image} 
+                          alt={project.title} 
+                          fill 
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className="object-contain group-hover/card:scale-105 transition-transform duration-700 ease-out"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-primary/15 via-secondary/10 to-accent/15">
+                          <span className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Preview Coming Soon</span>
+                          <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{project.title}</span>
+                          <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">{project.category}</span>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 </div>
@@ -240,32 +286,49 @@ function ProjectsCarousel() {
           })}
         </AnimatePresence>
         
-        {/* Navigation Arrows */}
+        {/* Navigation Arrows (Desktop) */}
         <button 
           onClick={() => setCurrentIndex((prev) => (prev - 1 + PROJECTS.length) % PROJECTS.length)}
-          className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/80 dark:bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-slate-800 dark:text-white shadow-xl border border-black/5 dark:border-white/10 hover:bg-primary hover:text-white dark:hover:bg-primary transition-all z-20 group/nav"
+          aria-label="Previous project"
+          className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/80 dark:bg-black/80 backdrop-blur-md rounded-full items-center justify-center text-slate-800 dark:text-white shadow-xl border border-black/5 dark:border-white/10 hover:bg-primary hover:text-white dark:hover:bg-primary transition-all z-20 group/nav"
         >
           <FiChevronLeft size={28} className="group-hover/nav:-translate-x-1 transition-transform" />
         </button>
         <button 
           onClick={() => setCurrentIndex((prev) => (prev + 1) % PROJECTS.length)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/80 dark:bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-slate-800 dark:text-white shadow-xl border border-black/5 dark:border-white/10 hover:bg-primary hover:text-white dark:hover:bg-primary transition-all z-20 group/nav"
+          aria-label="Next project"
+          className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/80 dark:bg-black/80 backdrop-blur-md rounded-full items-center justify-center text-slate-800 dark:text-white shadow-xl border border-black/5 dark:border-white/10 hover:bg-primary hover:text-white dark:hover:bg-primary transition-all z-20 group/nav"
         >
           <FiChevronRight size={28} className="group-hover/nav:translate-x-1 transition-transform" />
         </button>
       </div>
       
-      {/* Dots Indicator */}
-      <div className="flex gap-4 mt-8 justify-center z-20">
+      {/* Dots Indicator (+ Mobile Prev/Next) */}
+      <div className="flex items-center gap-3 sm:gap-4 mt-4 sm:mt-8 justify-center z-20">
+        <button
+          onClick={() => setCurrentIndex((prev) => (prev - 1 + PROJECTS.length) % PROJECTS.length)}
+          aria-label="Previous project"
+          className="lg:hidden w-9 h-9 bg-white/80 dark:bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-slate-800 dark:text-white shadow-md border border-black/10 dark:border-white/10"
+        >
+          <FiChevronLeft size={18} />
+        </button>
         {PROJECTS.map((_, idx) => (
           <button
             key={idx}
             onClick={() => setCurrentIndex(idx)}
+            aria-label={`Go to project ${idx + 1}`}
             className={`h-3 rounded-full transition-all duration-500 ${
-              idx === currentIndex ? "w-12 bg-primary" : "w-3 bg-slate-300 dark:bg-slate-700 hover:bg-primary/50"
+              idx === currentIndex ? "w-10 sm:w-12 bg-primary" : "w-3 bg-slate-300 dark:bg-slate-700 hover:bg-primary/50"
             }`}
           />
         ))}
+        <button
+          onClick={() => setCurrentIndex((prev) => (prev + 1) % PROJECTS.length)}
+          aria-label="Next project"
+          className="lg:hidden w-9 h-9 bg-white/80 dark:bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-slate-800 dark:text-white shadow-md border border-black/10 dark:border-white/10"
+        >
+          <FiChevronRight size={18} />
+        </button>
       </div>
     </div>
   );
@@ -344,7 +407,7 @@ const TypingRole = ({ text }: { text: string }) => {
 
 const Reveal = ({ children, delay = 0 }: { children: React.ReactNode, delay?: number }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-40px" });
 
   return (
     <div ref={ref} className="relative overflow-hidden w-full">
@@ -460,7 +523,7 @@ export default function Home() {
       <main className="min-h-screen relative overflow-hidden font-poppins selection:bg-primary/30">
 
         {/* 1. 3-LAYER SUPREME HERO SECTION */}
-        <section id="hero" className="relative h-screen w-full flex items-center overflow-hidden snap-start snap-always">
+        <section id="hero" className="relative lg:h-screen w-full flex items-start lg:items-center overflow-hidden md:snap-start md:snap-always pt-24 pb-12 lg:py-0">
 
           {/* LAYER 1: Dynamic Color Theme Background */}
           <div className="absolute inset-0 z-0 pointer-events-none">
@@ -485,29 +548,28 @@ export default function Home() {
             <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-[0.03] mix-blend-overlay"></div>
           </div>
 
-          {/* LAYER 2: Full Screen Transparent Image */}
+          {/* LAYER 2: Full Screen Transparent Image (Unified 3-Layer Right-Bottom Overlay) */}
           <motion.div
             initial={{ opacity: 0, x: 150, scale: 1.05 }}
             animate={isLoaded ? { opacity: 1, x: 0, scale: 1 } : {}}
             transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
             style={{ opacity: imageOpacity, x: imageX }}
-            className="absolute inset-0 z-10 pointer-events-none flex justify-end items-end"
+            className="absolute inset-x-0 top-0 bottom-12 lg:inset-0 z-10 pointer-events-none flex justify-end items-end"
           >
-            {/* Image anchored right/bottom for mobile & desktop to prevent text overlap */}
             <img
               src="/bg.png"
               alt="Vaishnav Funde"
-              className="w-full h-full object-contain object-right-bottom md:object-right-bottom drop-shadow-[0_0_50px_rgba(236,72,153,0.3)] mix-blend-normal opacity-80 md:opacity-100"
+              className="w-[54vw] max-w-[205px] sm:max-w-[300px] md:max-w-[400px] lg:max-w-none lg:w-full h-[210px] sm:h-[270px] md:h-[340px] lg:h-full object-cover object-[66%_bottom] lg:object-contain lg:object-right-bottom drop-shadow-[0_0_50px_rgba(236,72,153,0.3)] mix-blend-normal opacity-95 lg:opacity-100 [mask-image:linear-gradient(to_left,black_65%,transparent_100%)] lg:[mask-image:none]"
             />
           </motion.div>
 
           {/* LAYER 3: Details on the LEFT Side without Glassmorphism */}
           <motion.div
             style={{ opacity: heroOpacity, y: heroY }}
-            className="absolute inset-0 z-20 flex justify-start items-center pointer-events-none"
+            className="relative lg:absolute lg:inset-0 z-20 w-full flex justify-start items-start lg:items-center pointer-events-none"
           >
-            <div className="container mx-auto px-6 md:px-12 flex justify-start h-full items-center">
-              <div className="w-full md:w-[60%] lg:w-[55%] flex flex-col gap-5 pt-20 pointer-events-auto">
+            <div className="container mx-auto px-6 md:px-12 flex justify-start h-full items-start lg:items-center">
+              <div className="w-full md:w-[65%] lg:w-[55%] flex flex-col gap-4 sm:gap-5 pt-2 lg:pt-20 pointer-events-auto">
 
                 {/* Name & Titles */}
                 <div className="overflow-hidden">
@@ -577,7 +639,7 @@ export default function Home() {
                 {/* Horizontal Social Icons (Small Size) */}
                 <motion.div
                   initial={{ opacity: 0 }} animate={isLoaded ? { opacity: 1 } : { opacity: 0 }} transition={{ duration: 1, delay: 1 }}
-                  className="flex items-center gap-4 mt-2"
+                  className="flex items-center gap-2.5 sm:gap-4 mt-2"
                 >
                   {[
                     { icon: <FiMail size={20} />, link: "mailto:vaishnavfunde1112@gmail.com", hoverClass: "hover:text-red-500" },
@@ -598,9 +660,9 @@ export default function Home() {
                 {/* Download Button (Small & Perfect Alignment) */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }} animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }} transition={{ duration: 1, delay: 1.2 }}
-                  className="flex flex-wrap items-center gap-4 mt-2"
+                  className="flex flex-wrap items-center justify-start gap-4 mt-2"
                 >
-                  <a href="/resume.pdf" download className="magnetic-target px-6 py-2.5 bg-gradient-custom text-white font-bold rounded-full hover:scale-105 transition-transform shadow-[0_5px_20px_rgba(236,72,153,0.3)] hover:shadow-[0_10px_30px_rgba(236,72,153,0.5)] flex items-center gap-2 text-sm">
+                  <a href="/resume.pdf" download className="magnetic-target px-5 sm:px-6 py-2.5 bg-gradient-custom text-white font-bold rounded-full hover:scale-105 transition-transform shadow-[0_5px_20px_rgba(236,72,153,0.3)] hover:shadow-[0_10px_30px_rgba(236,72,153,0.5)] flex items-center gap-2 text-xs sm:text-sm">
                     <FiDownload size={16} />
                     Download Resume
                   </a>
@@ -612,7 +674,7 @@ export default function Home() {
         </section>
 
         {/* 2. ABOUT & SKILLS */}
-        <section id="about" className="pt-24 pb-8 relative z-20 snap-start snap-always min-h-screen flex flex-col justify-center">
+        <section id="about" className="pt-20 pb-12 md:pt-24 md:pb-8 relative z-20 md:snap-start md:snap-always min-h-screen flex flex-col justify-center">
 
           {/* Free-form Container */}
           <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 lg:px-24 py-8 overflow-visible">
@@ -635,7 +697,7 @@ export default function Home() {
                   viewport={{ once: false, margin: "-50px" }}
                   transition={{ duration: 0.8, type: "spring", bounce: 0.5, damping: 20 }}
                   whileHover={{ scale: 1.02, y: -10, boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.4)" }}
-                  className="lg:col-span-2 glass bg-white/60 dark:bg-black/60 rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden group border border-black/5 dark:border-white/10 hover:border-primary/50 transition-all duration-500 shadow-2xl"
+                  className="lg:col-span-2 glass bg-white/60 dark:bg-black/60 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-12 relative overflow-hidden group border border-black/5 dark:border-white/10 hover:border-primary/50 transition-all duration-500 shadow-2xl"
                 >
                   <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 blur-[120px] rounded-full group-hover:bg-primary/40 transition-colors duration-700 pointer-events-none"></div>
                   <h3 className="text-3xl md:text-4xl font-extrabold mb-6 text-slate-900 dark:text-white flex items-center gap-3">
@@ -652,9 +714,9 @@ export default function Home() {
                   <motion.div
                     whileHover={{ scale: 1.05, y: -5, boxShadow: "0 20px 40px -10px rgba(0,0,0,0.3)" }}
                     transition={{ type: "spring", bounce: 0.5 }}
-                    className="inline-flex items-center gap-4 bg-white/50 dark:bg-white/5 p-4 rounded-2xl border border-black/5 dark:border-white/10 hover:border-primary/50 hover:bg-primary/10 transition-colors cursor-pointer relative z-10 shadow-lg"
+                    className="inline-flex items-center gap-4 bg-white/50 dark:bg-white/5 p-4 rounded-2xl border border-black/5 dark:border-white/10 hover:border-primary/50 hover:bg-primary/10 transition-colors cursor-pointer relative z-10 shadow-lg w-full sm:w-auto"
                   >
-                    <div className="w-12 h-12 flex items-center justify-center bg-primary/20 rounded-full text-primary">
+                    <div className="w-12 h-12 shrink-0 flex items-center justify-center bg-primary/20 rounded-full text-primary">
                       <FiAward size={24} />
                     </div>
                     <div>
@@ -671,7 +733,7 @@ export default function Home() {
                   viewport={{ once: false, margin: "-50px" }}
                   transition={{ duration: 0.8, delay: 0.1, type: "spring", bounce: 0.5, damping: 20 }}
                   whileHover={{ scale: 1.02, y: -5, boxShadow: "0 20px 40px -10px rgba(0, 0, 0, 0.4)" }}
-                  className="lg:col-span-1 glass bg-white/60 dark:bg-black/60 rounded-[2.5rem] p-8 md:p-10 relative overflow-hidden group border border-black/5 dark:border-white/10 hover:border-primary/50 transition-all duration-500 shadow-2xl flex items-center justify-center text-center"
+                  className="lg:col-span-1 glass bg-white/60 dark:bg-black/60 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-10 relative overflow-hidden group border border-black/5 dark:border-white/10 hover:border-primary/50 transition-all duration-500 shadow-2xl flex items-center justify-center text-center"
                 >
                   <FiBook className="absolute top-6 right-6 text-primary opacity-10 group-hover:scale-125 transition-transform duration-700" size={80} />
                   <p className="text-xl md:text-2xl font-space font-medium italic text-slate-800 dark:text-slate-200 relative z-10 leading-relaxed">
@@ -685,7 +747,7 @@ export default function Home() {
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: false, margin: "-50px" }}
                   transition={{ duration: 0.8, delay: 0.1, type: "spring", bounce: 0.5, damping: 20 }}
-                  className="lg:col-span-3 glass bg-white/60 dark:bg-black/60 rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden group border border-black/5 dark:border-white/10 transition-all duration-500 shadow-2xl"
+                  className="lg:col-span-3 glass bg-white/60 dark:bg-black/60 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-12 relative overflow-hidden group border border-black/5 dark:border-white/10 transition-all duration-500 shadow-2xl"
                 >
                   <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-secondary/5 to-transparent blur-[60px] pointer-events-none"></div>
                   <div className="mb-10 relative z-10">
@@ -701,7 +763,7 @@ export default function Home() {
                     </motion.p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-8 relative z-10">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 sm:gap-8 relative z-10">
 
                     {/* ⚔️ Core Expertise */}
                     <div>
@@ -843,7 +905,7 @@ export default function Home() {
                   viewport={{ once: false, margin: "-50px" }}
                   transition={{ duration: 0.8, delay: 0.2, type: "spring", bounce: 0.5, damping: 20 }}
                   whileHover={{ scale: 1.01, y: -5, boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.4)" }}
-                  className="lg:col-span-3 glass bg-white/60 dark:bg-black/60 rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden group border border-black/5 dark:border-white/10 hover:border-accent/50 transition-all duration-500 shadow-2xl"
+                  className="lg:col-span-3 glass bg-white/60 dark:bg-black/60 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-12 relative overflow-hidden group border border-black/5 dark:border-white/10 hover:border-accent/50 transition-all duration-500 shadow-2xl"
                 >
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[50vw] h-[50vw] bg-accent/5 blur-[180px] rounded-full group-hover:bg-accent/20 transition-colors duration-700 pointer-events-none"></div>
 
@@ -946,11 +1008,11 @@ export default function Home() {
         </section>
 
         {/* 3. TECH STACK (PROJECT TECHNOLOGIES) */}
-        <section id="tech-stack" className="pt-0 pb-32 relative z-20 snap-start snap-always min-h-screen flex flex-col justify-center bg-black/5 dark:bg-white/5 border-y border-white/10">
+        <section id="tech-stack" className="py-16 md:pt-0 md:pb-32 relative z-20 md:snap-start md:snap-always min-h-screen flex flex-col justify-center bg-black/5 dark:bg-white/5 border-y border-white/10">
 
           <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 lg:px-24">
 
-            <div className="mb-16">
+            <div className="mb-10 md:mb-16">
               <div className="flex items-center gap-4 mb-4">
                 <h2 className="text-4xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   💻 Tech <span className="text-primary">Stack</span>
@@ -975,12 +1037,12 @@ export default function Home() {
                 <motion.div
                   initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, type: "spring", bounce: 0.4 }}
                   whileHover={{ scale: 1.03, y: -10, boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.3)" }}
-                  className="glass bg-white/60 dark:bg-black/60 p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-primary/50 transition-all shadow-xl group relative overflow-hidden"
+                  className="glass bg-white/60 dark:bg-black/60 p-6 sm:p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-primary/50 transition-all shadow-xl group relative overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors duration-500 blur-2xl pointer-events-none"></div>
                   <div className="mb-8 border-b border-black/5 dark:border-white/10 pb-6 relative z-10">
                     <div className="flex items-center gap-4 mb-3">
-                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 group-hover:bg-primary/20 transition-all shadow-inner">
+                      <div className="w-12 h-12 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 group-hover:bg-primary/20 transition-all shadow-inner">
                         <FiMonitor size={24} />
                       </div>
                       <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Frontend Engineering</h3>
@@ -1002,12 +1064,12 @@ export default function Home() {
                 <motion.div
                   initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1, type: "spring", bounce: 0.4 }}
                   whileHover={{ scale: 1.03, y: -10, boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.3)" }}
-                  className="glass bg-white/60 dark:bg-black/60 p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-secondary/50 transition-all shadow-xl group relative overflow-hidden"
+                  className="glass bg-white/60 dark:bg-black/60 p-6 sm:p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-secondary/50 transition-all shadow-xl group relative overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-secondary/0 group-hover:bg-secondary/5 transition-colors duration-500 blur-2xl pointer-events-none"></div>
                   <div className="mb-8 border-b border-black/5 dark:border-white/10 pb-6 relative z-10">
                     <div className="flex items-center gap-4 mb-3">
-                      <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 group-hover:bg-secondary/20 transition-all shadow-inner">
+                      <div className="w-12 h-12 shrink-0 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 group-hover:bg-secondary/20 transition-all shadow-inner">
                         <FiServer size={24} />
                       </div>
                       <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Backend & Cloud</h3>
@@ -1029,12 +1091,12 @@ export default function Home() {
                 <motion.div
                   initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2, type: "spring", bounce: 0.4 }}
                   whileHover={{ scale: 1.03, y: -10, boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.3)" }}
-                  className="glass bg-white/60 dark:bg-black/60 p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-accent/50 transition-all shadow-xl group relative overflow-hidden"
+                  className="glass bg-white/60 dark:bg-black/60 p-6 sm:p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-accent/50 transition-all shadow-xl group relative overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-accent/0 group-hover:bg-accent/5 transition-colors duration-500 blur-2xl pointer-events-none"></div>
                   <div className="mb-8 border-b border-black/5 dark:border-white/10 pb-6 relative z-10">
                     <div className="flex items-center gap-4 mb-3">
-                      <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent group-hover:scale-110 group-hover:bg-accent/20 transition-all shadow-inner">
+                      <div className="w-12 h-12 shrink-0 rounded-xl bg-accent/10 flex items-center justify-center text-accent group-hover:scale-110 group-hover:bg-accent/20 transition-all shadow-inner">
                         <FiTool size={24} />
                       </div>
                       <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Developer Toolkit</h3>
@@ -1056,12 +1118,12 @@ export default function Home() {
                 <motion.div
                   initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3, type: "spring", bounce: 0.4 }}
                   whileHover={{ scale: 1.03, y: -10, boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.3)" }}
-                  className="glass bg-white/60 dark:bg-black/60 p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-success/50 transition-all shadow-xl group relative overflow-hidden"
+                  className="glass bg-white/60 dark:bg-black/60 p-6 sm:p-8 rounded-3xl border border-black/5 dark:border-white/10 hover:border-success/50 transition-all shadow-xl group relative overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-success/0 group-hover:bg-success/5 transition-colors duration-500 blur-2xl pointer-events-none"></div>
                   <div className="mb-6 border-b border-black/5 dark:border-white/10 pb-6 relative z-10">
                     <div className="flex items-center gap-4 mb-3">
-                      <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center text-success group-hover:scale-110 group-hover:bg-success/20 transition-all shadow-inner">
+                      <div className="w-12 h-12 shrink-0 rounded-xl bg-success/10 flex items-center justify-center text-success group-hover:scale-110 group-hover:bg-success/20 transition-all shadow-inner">
                         <FiCpu size={24} />
                       </div>
                       <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Artificial Intelligence</h3>
@@ -1102,14 +1164,14 @@ export default function Home() {
         </section>
 
         {/* 4. CINEMATIC PROJECTS */}
-        <section id="projects" className="py-32 relative z-20 bg-transparent min-h-screen">
-          <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 lg:px-24 mb-20">
+        <section id="projects" className="py-16 md:py-32 relative z-20 bg-transparent lg:min-h-screen">
+          <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 lg:px-24 mb-10 md:mb-20">
             <div className="flex flex-col items-start">
-              <h2 className="text-5xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4 flex items-center gap-4">
+              <h2 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4 flex items-center gap-4">
                 My <span className="text-primary">Projects</span>
               </h2>
               <div className="h-1 w-32 bg-gradient-to-r from-primary to-transparent rounded-full mb-6"></div>
-              <p className="text-xl text-slate-600 dark:text-slate-400 max-w-2xl font-inter">
+              <p className="text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl font-inter">
                 A selection of my best work, blending intuitive design with robust engineering.
               </p>
             </div>
@@ -1121,15 +1183,15 @@ export default function Home() {
         </section>
 
         {/* 4.5 CERTIFICATIONS */}
-        <section id="certifications" className="py-20 md:py-24 relative z-20 bg-transparent overflow-hidden">
+        <section id="certifications" className="py-16 md:py-24 relative z-20 bg-transparent overflow-hidden">
           <Reveal>
-            <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 lg:px-24 mb-16">
+            <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 lg:px-24 mb-10 md:mb-16">
               <div className="flex flex-col items-start">
-                <h2 className="text-5xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4 flex items-center gap-4">
+                <h2 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4 flex items-center gap-4">
                   My <span className="text-primary">Certifications</span>
                 </h2>
                 <div className="h-1 w-32 bg-gradient-to-r from-primary to-transparent rounded-full mb-6"></div>
-                <p className="text-xl text-slate-600 dark:text-slate-400 max-w-2xl font-inter">
+                <p className="text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl font-inter">
                   Continuous learning through industry certifications, technical training, and professional development.
                 </p>
               </div>
@@ -1137,14 +1199,14 @@ export default function Home() {
           </Reveal>
 
           <Reveal delay={0.2}>
-            <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 lg:px-24 pb-20">
+            <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-16 lg:px-24 pb-16 md:pb-20">
                <CertificationsCarousel />
             </div>
           </Reveal>
         </section>
 
         {/* 5. FOOTER */}
-        <footer id="contact" className="relative z-20 bg-white dark:bg-black border-t border-black/5 dark:border-white/10 pt-32 pb-10 overflow-hidden">
+        <footer id="contact" className="relative z-20 bg-white dark:bg-black border-t border-black/5 dark:border-white/10 pt-16 md:pt-32 pb-10 overflow-hidden">
           {/* Animated Background Elements */}
           <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-20 dark:opacity-5"></div>
           <motion.div 
@@ -1159,21 +1221,21 @@ export default function Home() {
           ></motion.div>
 
           <div className="container mx-auto px-6 md:px-12 relative z-10">
-            <div className="flex flex-col lg:flex-row gap-16 lg:gap-24 items-start mb-24">
+            <div className="flex flex-col lg:flex-row gap-12 lg:gap-24 items-start mb-16 md:mb-24">
               {/* Left Side: Contact Info */}
               <Reveal>
                 <div className="lg:w-full flex flex-col items-start text-left">
-                  <h2 className="text-5xl md:text-7xl lg:text-8xl font-extrabold text-slate-900 dark:text-white tracking-tighter mb-6">
+                  <h2 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-extrabold text-slate-900 dark:text-white tracking-tighter mb-6">
                     Let's <span className="text-primary italic">Connect</span>
                   </h2>
-                  <div className="h-1 w-24 bg-gradient-to-r from-primary to-transparent rounded-full mb-8"></div>
-                  <p className="text-xl text-slate-600 dark:text-slate-400 font-inter mb-12 leading-relaxed">
+                  <div className="h-1 w-24 bg-gradient-to-r from-primary to-transparent rounded-full mb-6 sm:mb-8"></div>
+                  <p className="text-base sm:text-xl text-slate-600 dark:text-slate-400 font-inter mb-8 sm:mb-12 leading-relaxed">
                     I'm always open to discussing product design work, partnership opportunities, or simply having a chat about new tech. Reach out and let's build something great together.
                   </p>
                   <div className="flex flex-col gap-6">
-                    <a href="mailto:vaishnavfunde1112@gmail.com" className="inline-flex items-center gap-4 text-2xl font-bold text-slate-800 dark:text-slate-200 hover:text-primary transition-colors group relative">
+                    <a href="mailto:vaishnavfunde1112@gmail.com" className="inline-flex items-center gap-4 text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-200 hover:text-primary transition-colors group relative">
                       <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                      <div className="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform relative z-10 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform relative z-10 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
                         <FiMail size={24} />
                       </div>
                       <span className="relative z-10">Say Hello</span> <motion.span animate={{ rotate: [0, 20, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} className="inline-block origin-bottom-right relative z-10">👋</motion.span>
@@ -1184,7 +1246,7 @@ export default function Home() {
 
               {/* Right Side: Contact Form */}
               <Reveal delay={0.2}>
-                <div className="w-full glass bg-white/80 dark:bg-black/50 backdrop-blur-xl border border-black/5 dark:border-white/10 rounded-[2.5rem] p-8 md:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] group hover:border-primary/30 transition-colors duration-500">
+                <div className="w-full glass bg-white/80 dark:bg-black/50 backdrop-blur-xl border border-black/5 dark:border-white/10 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] group hover:border-primary/30 transition-colors duration-500">
                   <form onSubmit={handleFormSubmit} className="flex flex-col gap-6">
                     <input type="hidden" name="subject" value="New Contact Message from Portfolio!" />
                     <div className="flex flex-col gap-2 relative z-10">
@@ -1289,7 +1351,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: 20, scale: 0.9, filter: "blur(10px)" }}
             transition={{ type: "spring", bounce: 0.4, duration: 0.6 }}
-            className="fixed bottom-10 right-4 sm:right-10 z-[100] glass bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-success/30 shadow-[0_20px_50px_rgba(34,197,94,0.2)] rounded-3xl p-5 sm:p-6 max-w-sm sm:max-w-md flex items-start gap-4"
+            className="fixed bottom-6 sm:bottom-10 left-4 right-4 sm:left-auto sm:right-10 z-[100] glass bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-success/30 shadow-[0_20px_50px_rgba(34,197,94,0.2)] rounded-3xl p-5 sm:p-6 max-w-sm sm:max-w-md mx-auto sm:mx-0 flex items-start gap-4"
           >
             <div className="w-12 h-12 rounded-full bg-success/10 text-success flex items-center justify-center flex-shrink-0 relative overflow-hidden">
               <motion.div 
@@ -1316,7 +1378,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: 20, scale: 0.9, filter: "blur(10px)" }}
             transition={{ type: "spring", bounce: 0.4, duration: 0.6 }}
-            className="fixed bottom-10 right-4 sm:right-10 z-[100] glass bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-red-500/30 shadow-[0_20px_50px_rgba(239,68,68,0.2)] rounded-3xl p-5 sm:p-6 max-w-sm sm:max-w-md flex items-start gap-4"
+            className="fixed bottom-6 sm:bottom-10 left-4 right-4 sm:left-auto sm:right-10 z-[100] glass bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-red-500/30 shadow-[0_20px_50px_rgba(239,68,68,0.2)] rounded-3xl p-5 sm:p-6 max-w-sm sm:max-w-md mx-auto sm:mx-0 flex items-start gap-4"
           >
             <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center flex-shrink-0">
               <FiMessageSquare size={24} />

@@ -16,7 +16,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className="dark snap-y snap-mandatory">
+    <html lang="en" suppressHydrationWarning className="dark md:snap-y md:snap-mandatory">
       <body className={`${inter.variable} ${poppins.variable} ${space.variable} font-inter overflow-x-hidden antialiased bg-bgLight dark:bg-bgDark text-slate-900 dark:text-slate-50 transition-colors duration-500`}>
         <ThemeProvider>
           <ThemeSwitcher />

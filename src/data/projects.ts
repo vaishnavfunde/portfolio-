@@ -21,22 +21,24 @@ export const PROJECTS = [
   },
   {
     id: 2,
-    title: "Academiq",
-    category: "Smart Education Management Platform",
-    description: "A comprehensive education management system designed for colleges. It centralizes attendance, announcements, assignments, authentication, and role-based access into a unified mobile platform using Face Recognition and Geolocation.",
-    tech: ["Flutter", "Firebase", "Cloud Firestore", "Face API", "Geolocation", "Firebase Auth", "REST APIs"],
+    title: "Krushishivar",
+    category: "Marathi E-Paper Web Platform",
+    description: "A modern Marathi digital e-paper web platform built for fast, accessible news reading. Engineered with Next.js, Firebase, REST APIs, and secure authentication to deliver daily editions, structured categories, and a seamless reader experience.",
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Firebase", "Cloud Firestore", "Firebase Auth", "REST APIs"],
     link: "/project/2",
+    liveUrl: "https://krushishivar-1112.web.app/",
+    liveLabel: "www.krushishivar.com",
     color: "from-secondary/20 to-secondary/5",
     accent: "text-secondary",
-    image: "/projects/academiq.png",
-    problemStatement: "Colleges often rely on fragmented systems for attendance, assignments, and communication. Manual attendance tracking is time-consuming and prone to proxy, while scattered communication channels lead to missed deadlines and confusion among students and faculty.",
-    workingProcess: "1. Secure Authentication: Role-based login for students, faculty, and administrators.\n2. Smart Attendance: Geolocation and Face Recognition verify student presence in the classroom.\n3. Centralized Hub: Faculty upload assignments and announcements directly to the portal.\n4. Notification Engine: Real-time alerts are sent to students for approaching deadlines.\n5. Analytics: Administrators monitor overall college performance and attendance trends.",
+    image: "/projects/krushishivar.png",
+    problemStatement: "Regional Marathi newspapers often lack a fast, mobile-friendly digital reading experience. Readers struggle with cluttered PDFs, slow page loads, and poor navigation across daily editions and categories.",
+    workingProcess: "1. Edition Publishing: Admins authenticate securely via Firebase Auth and upload daily Marathi e-paper editions.\n2. Cloud Storage & Firestore: Editions, metadata, and category indexes are stored in Firebase for instant retrieval.\n3. API Integration: Next.js API routes and REST APIs serve structured news data and edition pages efficiently.\n4. Responsive Reader: Readers browse daily issues seamlessly across mobile and desktop devices.\n5. Real-time Updates: New editions and breaking updates sync immediately without manual refreshes.",
     features: [
-      "Face Recognition & Geolocation attendance",
-      "Role-based access control (Admin, Faculty, Student)",
-      "Centralized assignment submission portal",
-      "Real-time college announcements & push notifications",
-      "Comprehensive attendance analytics"
+      "Daily Marathi e-paper edition viewer",
+      "Firebase Authentication & role-based admin access",
+      "Cloud Firestore & REST API data integration",
+      "Fast Next.js rendering & responsive mobile layout",
+      "Category-wise news & archive navigation"
     ]
   },
   {
@@ -57,26 +59,6 @@ export const PROJECTS = [
       "Lightning-fast local query processing",
       "Robust SQLite knowledge base",
       "Background sync for knowledge updates"
-    ]
-  },
-  {
-    id: 4,
-    title: "Casho-expense tracker app",
-    category: "Personal Productivity & Career Management",
-    description: "A productivity application that helps users organize internships, certifications, achievements, projects, and career milestones with analytics and structured records.",
-    tech: ["Flutter", "Firebase", "Chart.js", "Local Storage"],
-    link: "/project/4",
-    color: "from-success/20 to-success/5",
-    accent: "text-success",
-    image: "/projects/Casho.png",
-    problemStatement: "Professionals and students struggle to maintain a centralized record of their career milestones, finances, and achievements. Spreadsheets are tedious, and existing apps are either too complex or lack robust analytics for career growth.",
-    workingProcess: "1. Data Entry: Users log their expenses, certifications, and career milestones through a clean UI.\n2. Cloud Sync: Data is securely backed up to Firebase in real-time.\n3. Data Visualization: The app parses raw data to generate intuitive charts and graphs.\n4. Goal Tracking: Users set financial or career targets and monitor their completion rate.\n5. Export: Milestones can be exported as clean, formatted reports for resumes.",
-    features: [
-      "Intuitive expense and milestone tracking",
-      "Interactive data visualization with Chart.js",
-      "Real-time cross-device sync via Firebase",
-      "Customizable goal setting and tracking",
-      "Secure local storage caching for offline viewing"
     ]
   }
 ];
