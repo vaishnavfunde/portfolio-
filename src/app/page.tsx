@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { motion, useInView, useScroll, useTransform, AnimatePresence, animate } from "framer-motion";
-import { FiDownload, FiGithub, FiLinkedin, FiInstagram, FiExternalLink, FiBriefcase, FiAward, FiBook, FiMonitor, FiCheck, FiServer, FiTool, FiCpu, FiClock, FiSend, FiUser, FiMail, FiMessageSquare, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiDownload, FiGithub, FiLinkedin, FiInstagram, FiExternalLink, FiBriefcase, FiAward, FiBook, FiMonitor, FiCheck, FiServer, FiTool, FiCpu, FiClock, FiSend, FiUser, FiMail, FiPhone, FiMessageSquare, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import Loader from "../components/Loader";
 import Image from "next/image";
 import Link from "next/link";
@@ -437,7 +437,14 @@ export default function Home() {
     
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const object = Object.fromEntries(formData);
+    const object: Record<string, FormDataEntryValue> = Object.fromEntries(formData);
+    if (!String(object.phone || "").trim()) {
+      delete object.phone;
+    }
+    object.from_name = String(object.name || "Portfolio Visitor");
+    if (object.email) {
+      object.replyto = String(object.email);
+    }
     
     // Array of Access Keys for fallback limit protection
     const ACCESS_KEYS = [
@@ -464,16 +471,18 @@ export default function Home() {
           body: json
         });
         
-        let data;
+        let data: { success?: boolean; message?: string } = {};
         try {
           data = await response.json();
-        } catch (err) {
+        } catch {
           data = {};
         }
         
-        if (response.ok || (data && data.success)) {
+        if (response.ok && data?.success) {
           success = true;
           break; // Stop trying if email is sent successfully
+        } else {
+          console.warn("Web3Forms submission failed for key:", key, data?.message || response.status);
         }
       } catch (error) {
         console.error("Form submission error with key:", key, error);
@@ -1277,6 +1286,21 @@ export default function Home() {
                           placeholder="john@example.com" 
                           className="w-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl py-4 pl-12 pr-4 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all font-inter"
                           required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 relative z-10">
+                      <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1">Contact Number <span className="text-xs font-normal text-slate-400">(Optional)</span></label>
+                      <div className="relative group/input">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within/input:text-primary transition-colors">
+                          <FiPhone size={18} />
+                        </div>
+                        <input 
+                          type="tel" 
+                          name="phone"
+                          placeholder="+91 98765 43210" 
+                          className="w-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl py-4 pl-12 pr-4 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all font-inter"
                         />
                       </div>
                     </div>
